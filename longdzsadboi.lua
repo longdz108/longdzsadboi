@@ -1,237 +1,209 @@
 
--- LONGDZ108 | SINGLE SCRIPT | MOBILE
+-- LONGDZ108 V2 MOBILE
+-- Roblox Studio - LocalScript
+
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
-local player = Players.LocalPlayer
+local RS = game:GetService("ReplicatedStorage")
 
-local old = player.PlayerGui:FindFirstChild("LONGDZ108")
-if old then old:Destroy() end
+local player = Players.LocalPlayer
+local remote = RS:WaitForChild("LONGDZ108Remote")
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "LONGDZ108"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local accent = Color3.fromRGB(20,110,230)
-local dark = Color3.fromRGB(10,12,17)
-local panel = Instance.new("Frame")
-panel.Size = UDim2.fromOffset(300,240)
-panel.Position = UDim2.new(.5,-150,.5,-120)
-panel.BackgroundColor3 = dark
-panel.Parent = gui
+local mainColor = Color3.fromRGB(0, 125, 220)
+local bg = Color3.fromRGB(10, 12, 17)
+local panelColor = Color3.fromRGB(23, 29, 39)
 
-local outline = Instance.new("UIStroke",panel)
-outline.Color = accent
-Instance.new("UICorner",panel).CornerRadius = UDim.new(0,10)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(300, 270)
+frame.Position = UDim2.new(0.5, -150, 0.35, 0)
+frame.BackgroundColor3 = bg
+frame.Parent = gui
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
 
-local function make(class,parent,props)
-    local obj = Instance.new(class)
-    for k,v in pairs(props) do obj[k]=v end
-    obj.Parent=parent
-    return obj
-end
+local outline = Instance.new("UIStroke", frame)
+outline.Color = mainColor
+outline.Thickness = 1.5
 
-local header=make("TextButton",panel,{
-    Size=UDim2.new(1,0,0,38),
-    BackgroundColor3=Color3.fromRGB(20,24,33),
-    Text="LONGDZ108",
-    TextColor3=Color3.new(1,1,1),
-    Font=Enum.Font.GothamBold,
-    TextSize=17
-})
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 32)
+title.BackgroundTransparency = 1
+title.Text = "LONGDZ108"
+title.TextColor3 = mainColor
+title.TextSize = 17
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
 
-local close=make("TextButton",panel,{
-    Size=UDim2.fromOffset(32,30),
-    Position=UDim2.new(1,-35,0,4),
-    Text="×",TextSize=22,
-    BackgroundColor3=accent,
-    TextColor3=Color3.new(1,1,1)
-})
+-- MENU TRÁI
+local sidebar = Instance.new("Frame")
+sidebar.Position = UDim2.fromOffset(7, 39)
+sidebar.Size = UDim2.fromOffset(83, 220)
+sidebar.BackgroundColor3 = panelColor
+sidebar.Parent = frame
+Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0, 7)
 
-local sidebar=make("Frame",panel,{
-    Position=UDim2.fromOffset(7,45),
-    Size=UDim2.fromOffset(85,185),
-    BackgroundColor3=Color3.fromRGB(20,23,30)
-})
+-- NỘI DUNG PHẢI
+local content = Instance.new("Frame")
+content.Position = UDim2.fromOffset(97, 39)
+content.Size = UDim2.new(1, -104, 1, -46)
+content.BackgroundColor3 = panelColor
+content.Parent = frame
+Instance.new("UICorner", content).CornerRadius = UDim.new(0, 7)
 
-local content=make("Frame",panel,{
-    Position=UDim2.fromOffset(100,45),
-    Size=UDim2.fromOffset(193,185),
-    BackgroundTransparency=1
-})
-
-local pages={}
-for _,name in ipairs({"HOME","MAIN","ĐỔI MÀU"}) do
-    local p=make("Frame",content,{
-        Size=UDim2.fromScale(1,1),
-        BackgroundTransparency=1,
-        Visible=false
-    })
-    pages[name]=p
-end
-pages.HOME.Visible=true
-
-local function show(name)
-    for _,p in pairs(pages) do p.Visible=false end
-    pages[name].Visible=true
-end
-
-local function button(parent,text,y,callback)
-    local b=make("TextButton",parent,{
-        Size=UDim2.new(1,-10,0,32),
-        Position=UDim2.fromOffset(5,y),
-        BackgroundColor3=Color3.fromRGB(25,31,43),
-        Text=text,
-        TextColor3=Color3.new(1,1,1),
-        Font=Enum.Font.GothamBold,
-        TextSize=12
-    })
-    Instance.new("UICorner",b).CornerRadius=UDim.new(0,6)
+local function makeButton(parent, text, y, callback)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, -8, 0, 29)
+    b.Position = UDim2.fromOffset(4, y)
+    b.BackgroundColor3 = Color3.fromRGB(34, 43, 57)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Text = text
+    b.TextSize = 11
+    b.Font = Enum.Font.GothamMedium
+    b.Parent = parent
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 5)
     b.Activated:Connect(callback)
     return b
 end
 
-button(sidebar,"HOME",5,function() show("HOME") end)
-button(sidebar,"MAIN",43,function() show("MAIN") end)
-button(sidebar,"ĐỔI MÀU",81,function() show("ĐỔI MÀU") end)
+local function clearContent()
+    for _, v in ipairs(content:GetChildren()) do
+        v:Destroy()
+    end
+end
 
-local function link(url)
-    pcall(function()
-        game:GetService("GuiService"):OpenBrowserWindow(url)
+-- HOME: ĐỂ TRỐNG
+local function showHome()
+    clearContent()
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = ""
+    label.Parent = content
+end
+
+-- MAIN
+local speed = 16
+
+local function showMain()
+    clearContent()
+
+    local header = Instance.new("TextLabel")
+    header.Size = UDim2.new(1, 0, 0, 27)
+    header.BackgroundTransparency = 1
+    header.Text = "MAIN FUNCTIONS"
+    header.TextColor3 = mainColor
+    header.Font = Enum.Font.GothamBold
+    header.TextSize = 13
+    header.Parent = content
+
+    makeButton(content, "FLY", 32, function()
+        -- Chờ triển khai hệ thống Fly
+    end)
+
+    makeButton(content, "NOCLIP", 65, function()
+        -- Chờ triển khai hệ thống Noclip
+    end)
+
+    makeButton(content, "SPEED +", 98, function()
+        speed = math.min(100, speed + 5)
+        remote:FireServer("Speed", speed)
+    end)
+
+    makeButton(content, "SPEED -", 131, function()
+        speed = math.max(1, speed - 5)
+        remote:FireServer("Speed", speed)
+    end)
+
+    makeButton(content, "RESET SPAWN", 164, function()
+        remote:FireServer("Reset")
     end)
 end
 
-button(pages.HOME,"♪  TIKTOK",20,function()
-    link("https://www.tiktok.com/@long_1107")
-end)
-button(pages.HOME,"f  FACEBOOK",65,function()
-    link("https://www.facebook.com/long.van.long.339559/")
-end)
+-- COLOR PICKER
+local function showColors()
+    clearContent()
 
-local remote=game:GetService("ReplicatedStorage"):FindFirstChild("LONGDZ108Remote")
-local speed=16
-local noclip=false
-local fly=false
-local flyConnection
+    local header = Instance.new("TextLabel")
+    header.Size = UDim2.new(1, 0, 0, 30)
+    header.BackgroundTransparency = 1
+    header.Text = "CHỌN MÀU"
+    header.TextColor3 = mainColor
+    header.Font = Enum.Font.GothamBold
+    header.TextSize = 13
+    header.Parent = content
 
-local function action(name,value)
-    if remote then remote:FireServer(name,value) end
-end
+    local colors = {
+        Color3.fromRGB(0, 125, 220),
+        Color3.fromRGB(0, 220, 150),
+        Color3.fromRGB(170, 80, 255),
+        Color3.fromRGB(255, 65, 80),
+        Color3.fromRGB(255, 170, 0),
+        Color3.fromRGB(255, 255, 255),
+    }
 
-local function makeMain(text,y,callback)
-    return button(pages.MAIN,text,y,callback)
-end
+    for i, color in ipairs(colors) do
+        local b = Instance.new("TextButton")
+        b.Size = UDim2.fromOffset(35, 35)
+        b.Position = UDim2.fromOffset(
+            10 + ((i - 1) % 4) * 43,
+            45 + math.floor((i - 1) / 4) * 45
+        )
+        b.BackgroundColor3 = color
+        b.Text = ""
+        b.Parent = content
+        Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
 
-local flyButton
-flyButton=makeMain("FLY: OFF",5,function()
-    fly=not fly
-    flyButton.Text="FLY: "..(fly and "ON" or "OFF")
-    if flyConnection then flyConnection:Disconnect() end
-    if fly then
-        flyConnection=game:GetService("RunService").RenderStepped:Connect(function()
-            local char=player.Character
-            local root=char and char:FindFirstChild("HumanoidRootPart")
-            local hum=char and char:FindFirstChildOfClass("Humanoid")
-            if root and hum then
-                local direction=hum.MoveDirection
-                root.AssemblyLinearVelocity=Vector3.new(
-                    direction.X*35,
-                    18,
-                    direction.Z*35
-                )
-            end
+        b.Activated:Connect(function()
+            mainColor = color
+            outline.Color = color
+            title.TextColor3 = color
+            showColors()
         end)
     end
-end)
-
-local noclipButton
-noclipButton=makeMain("NOCLIP: OFF",43,function()
-    noclip=not noclip
-    noclipButton.Text="NOCLIP: "..(noclip and "ON" or "OFF")
-end)
-
-game:GetService("RunService").Stepped:Connect(function()
-    if noclip then
-        local char=player.Character
-        if char then
-            for _,part in ipairs(char:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    part.CanCollide=false
-                end
-            end
-        end
-    end
-end)
-
-makeMain("SPEED +",81,function()
-    speed=math.min(speed+5,100)
-    action("Speed",speed)
-end)
-makeMain("SPEED -",119,function()
-    speed=math.max(speed-5,16)
-    action("Speed",speed)
-end)
-makeMain("RESET SPAWN",157,function()
-    action("Reset")
-end)
-
-local colors={
-    {"BLUE",Color3.fromRGB(20,110,230)},
-    {"RED",Color3.fromRGB(220,40,50)},
-    {"GREEN",Color3.fromRGB(30,180,100)},
-    {"PURPLE",Color3.fromRGB(145,70,220)},
-    {"WHITE",Color3.fromRGB(230,230,230)}
-}
-for i,item in ipairs(colors) do
-    button(pages["ĐỔI MÀU"],item[1],(i-1)*35,function()
-        accent=item[2]
-        outline.Color=accent
-        close.BackgroundColor3=accent
-    end)
 end
 
-local floating=make("TextButton",gui,{
-    Size=UDim2.fromOffset(65,40),
-    Position=UDim2.new(0,15,.5,0),
-    Text="LONG",
-    TextColor3=Color3.new(1,1,1),
-    BackgroundColor3=accent,
-    Visible=false
-})
+makeButton(sidebar, "HOME", 5, showHome)
+makeButton(sidebar, "MAIN", 39, showMain)
+makeButton(sidebar, "ĐỔI MÀU", 73, showColors)
 
-close.Activated:Connect(function()
-    panel.Visible=false
-    floating.Visible=true
-end)
-floating.Activated:Connect(function()
-    panel.Visible=true
-    floating.Visible=false
-end)
+-- KÉO MENU BẰNG CẢM ỨNG
+local dragging = false
+local dragStart
+local startPosition
 
-local dragging,origin,start
-header.InputBegan:Connect(function(input)
-    if input.UserInputType==Enum.UserInputType.Touch
-    or input.UserInputType==Enum.UserInputType.MouseButton1 then
-        dragging=true
-        origin=input.Position
-        start=panel.Position
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPosition = frame.Position
     end
 end)
+
 UIS.InputChanged:Connect(function(input)
-    if dragging and (input.UserInputType==Enum.UserInputType.Touch
-    or input.UserInputType==Enum.UserInputType.MouseMovement) then
-        local delta=input.Position-origin
-        panel.Position=UDim2.new(
-            start.X.Scale,start.X.Offset+delta.X,
-            start.Y.Scale,start.Y.Offset+delta.Y
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == Enum.UserInputType.MouseMovement
+    ) then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
         )
     end
 end)
+
 UIS.InputEnded:Connect(function(input)
-    if input.UserInputType==Enum.UserInputType.Touch
-    or input.UserInputType==Enum.UserInputType.MouseButton1 then
-        dragging=false
+    if input.UserInputType == Enum.UserInputType.Touch
+    or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
     end
 end)
 
-print("LONGDZ108 READY")
+showHome()
